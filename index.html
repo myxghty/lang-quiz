@@ -7,34 +7,87 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="card">
+  <!-- Home page: shows the title and opens the editor -->
+  <section id="home">
+    <p class="comment">// welcome.js</p>
+    <h1 class="home-title">
+      <span class="kw">Which</span> <span class="fn">Programming Language</span><br>
+      <span class="kw">Are</span> <span class="str">You</span>?<span class="cursor">▍</span>
+    </h1>
+    <p class="home-sub">10 questions. 6 languages. One of them is secretly you.</p>
+    <button id="startBtn" class="open-btn">▶ Open editor</button>
+    <p class="hint comment">// or press Enter</p>
+  </section>
 
-    <!-- Screen 1: start -->
-    <section id="startScreen">
-      <h1>Which Programming Language Are You?</h1>
-      <p>Answer 8 questions and find out which language matches your personality.</p>
-      <button id="startBtn">Start</button>
-    </section>
+  <!-- The quiz looks like a code editor window -->
+  <main class="editor" hidden>
 
-    <!-- Screen 2: one question at a time -->
-    <section id="quizScreen" hidden>
-      <p id="progress">Question 1 / 8</p>
-      <div class="bar"><div id="barFill"></div></div>
-      <h2 id="questionText">Question goes here</h2>
-      <div id="answers">
-        <!-- script.js puts the answer buttons in here -->
+    <!-- Title bar with the three window dots -->
+    <div class="titlebar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="title">which-language-are-you — Editor</span>
+    </div>
+
+    <!-- One open file tab -->
+    <div class="tabs">
+      <span class="tab">quiz.js</span>
+    </div>
+
+    <div class="code">
+
+      <!-- Screen 2: one question at a time -->
+      <section id="quizScreen" hidden>
+        <p id="progress" class="comment">// Question 1 / 10</p>
+        <div class="bar"><div id="barFill"></div></div>
+        <h2 id="questionText">Question goes here</h2>
+        <div id="answers">
+          <!-- script.js puts the answer buttons in here -->
+        </div>
+      </section>
+
+      <!-- Screen 3: the result -->
+      <section id="resultScreen" hidden>
+        <div class="result-main">
+          <p class="comment">// Result</p>
+          <p class="line"><span class="kw">return</span> <span class="str">"you are..."</span>;</p>
+          <div id="resultEmoji">🐍</div>
+          <h2 id="resultName">Python</h2>
+          <p id="resultText">Description goes here</p>
+          <button id="againBtn">run() again</button>
+        </div>
+
+        <!-- How much you matched every language -->
+        <div class="breakdown-panel">
+          <p class="comment">// Your match with every language</p>
+          <div id="breakdown">
+            <!-- script.js puts one bar per language in here, like this:
+            <div class="bar-row">
+              <span class="bar-label">Python</span>
+              <div class="bar-track"><div class="bar-value" style="width: 70%"></div></div>
+              <span class="bar-pct">70%</span>
+            </div>
+            -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Terminal panel: logs every answer -->
+    <div class="terminal-panel">
+      <div class="panel-tabs"><span class="panel-tab">TERMINAL</span><span>OUTPUT</span><span>PROBLEMS</span></div>
+      <div id="terminal">
+        <!-- script.js adds a line here for every answer -->
       </div>
-    </section>
+    </div>
 
-    <!-- Screen 3: the result -->
-    <section id="resultScreen" hidden>
-      <p>You are...</p>
-      <div id="resultEmoji">🐍</div>
-      <h2 id="resultName">Python</h2>
-      <p id="resultText">Description goes here</p>
-      <button id="againBtn">Take it again</button>
-    </section>
-
+    <!-- Bottom status bar, like VS Code -->
+    <footer class="statusbar">
+      <span>● main</span>
+      <span>UTF-8 &nbsp; <span id="statusLang">Plain Text</span></span>
+    </footer>
   </main>
 
   <script src="script.js"></script>

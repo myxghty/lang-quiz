@@ -1,53 +1,304 @@
-/* Plain starter styles, just enough to use it.
-   We'll pick the real look later. */
+/* ===== Code editor theme ===== */
+
+/* All the colours in one place, so they're easy to change */
+:root {
+  --bg: #0f1117;          /* page behind the window */
+  --editor: #1e1e2e;      /* editor background */
+  --panel: #181825;       /* title bar, tabs, status bar */
+  --line: #2a2b3d;        /* borders */
+  --text: #cdd6f4;        /* normal text */
+  --comment: #6c7086;     /* grey comments */
+  --keyword: #cba6f7;     /* purple: function, return */
+  --function: #89b4fa;    /* blue: function names */
+  --string: #a6e3a1;      /* green: "strings" */
+  --number: #fab387;      /* orange: numbers */
+  --accent: #f9e2af;      /* yellow: highlights */
+}
 
 * { box-sizing: border-box; }
 
+/* make sure anything with the hidden attribute really hides,
+   even if it has display: flex or grid somewhere else */
+[hidden] { display: none !important; }
+
+/* everything sized in rem grows with this one number */
+html { font-size: 18px; }
+
 body {
   margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  font-family: system-ui, sans-serif;
-  background: #f2f2f2;
-  padding: 20px;
+  height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  /* monospace, like code: uses the first font the computer has */
+  font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
 }
 
-.card {
-  width: min(560px, 100%);
-  background: white;
-  padding: 32px;
-  border-radius: 12px;
+/* ---- The window ---- */
+.editor {
+  /* fills the whole browser window */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--editor);
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.red    { background: #f38ba8; }
+.yellow { background: #f9e2af; }
+.green  { background: #a6e3a1; }
+.title {
+  flex: 1;
   text-align: center;
+  margin-right: 52px;               /* balances the dots so the title is centred */
+  font-size: 0.75rem;
+  color: var(--comment);
 }
 
+.tabs { display: flex; background: var(--panel); }
+.tab {
+  padding: 8px 18px;
+  font-size: 0.8rem;
+  background: var(--editor);
+  border-top: 2px solid var(--keyword);   /* the "active tab" line */
+}
+
+.code {
+  flex: 1;                          /* takes all the space between the tabs and the status bar */
+  overflow-y: auto;                 /* scrolls inside if a screen is very short */
+  position: relative;
+  padding: 48px 64px 48px 120px;    /* extra room on the left for the line numbers */
+}
+/* line numbers down the left side, just for looks */
+.code::before {
+  content: "1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 10\A 11\A 12\A 13\A 14\A 15\A 16\A 17\A 18\A 19\A 20\A 21\A 22\A 23\A 24\A 25\A 26\A 27\A 28\A 29\A 30\A 31\A 32\A 33\A 34\A 35\A 36\A 37\A 38\A 39\A 40";
+  white-space: pre;                 /* \A means "new line" */
+  position: absolute;
+  top: 48px;
+  left: 0;
+  width: 72px;
+  padding-right: 16px;
+  text-align: right;
+  line-height: 1.8;
+  color: #45475a;
+  border-right: 1px solid var(--line);
+  height: calc(100% - 48px);
+  overflow: hidden;
+}
+/* keep the quiz itself a readable width, even on a huge screen */
+.code section { max-width: 900px; }
+
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 14px;
+  font-size: 0.7rem;
+  background: var(--keyword);
+  color: var(--panel);
+}
+
+/* ---- Text styles (syntax colours) ---- */
+p { margin: 0 0 8px; line-height: 1.6; }
+.comment { color: var(--comment); }
+.kw  { color: var(--keyword); }
+.fn  { color: var(--function); }
+.str { color: var(--string); }
+.brace { color: var(--text); }
+
+h1 {
+  font-size: 1.2rem;
+  font-weight: normal;
+  margin: 24px 0 16px;
+}
+
+/* the question looks like a function call */
+h2#questionText {
+  font-size: 1.1rem;
+  font-weight: normal;
+  color: var(--function);
+  margin: 20px 0;
+}
+h2#questionText::before { content: "ask("; color: var(--text); }
+h2#questionText::after  { content: ")"; color: var(--text); }
+
+/* ---- Buttons ---- */
 button {
   font: inherit;
-  padding: 12px 20px;
-  border: 2px solid #222;
-  border-radius: 8px;
-  background: white;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 20px;
   cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
 }
-button:hover { background: #eee; }
-
-#answers {
-  display: grid;
-  gap: 10px;
-  margin-top: 20px;
+button:hover {
+  background: rgba(203, 166, 247, 0.1);
+  border-color: var(--keyword);
+  transform: translateX(4px);
 }
 
+#againBtn {
+  margin: 8px 0 8px 24px;           /* indented, like code inside a function */
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* answer buttons look like strings, one per line */
+#answers { display: grid; gap: 10px; }
+#answers button { color: var(--string); }
+#answers button::before { content: '"'; }
+#answers button::after  { content: '"'; }
+
+/* ---- Progress bar ---- */
 .bar {
-  height: 8px;
-  background: #ddd;
-  border-radius: 4px;
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
   overflow: hidden;
 }
 #barFill {
   height: 100%;
   width: 0%;
-  background: #222;
+  background: var(--keyword);
   transition: width 0.3s;
 }
 
-#resultEmoji { font-size: 4rem; }
+/* ---- Result ---- */
+#resultEmoji { font-size: 5rem; margin: 16px 0 4px; }
+#resultName {
+  font-size: 2.4rem;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+#resultText { color: var(--text); max-width: 600px; margin: 0 0 20px; }
+
+/* blinking cursor after the language name */
+#resultName::after {
+  content: "▍";
+  color: var(--keyword);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---- Result: two columns ---- */
+#resultScreen:not([hidden]) {
+  display: flex;
+  gap: 64px;
+  max-width: 1300px;
+  align-items: flex-start;
+}
+.result-main { flex: 1; }
+.breakdown-panel {
+  flex: 1;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+#breakdown { display: grid; gap: 14px; margin-top: 16px; }
+.bar-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 48px;   /* name | bar | percent */
+  align-items: center;
+  gap: 12px;
+}
+.bar-label { color: var(--function); }
+.bar-track {
+  height: 10px;
+  background: var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.bar-value {
+  height: 100%;
+  background: var(--keyword);
+  border-radius: 5px;
+  animation: grow 0.8s ease-out;           /* bars slide in from the left */
+}
+.bar-row.winner .bar-value { background: var(--accent); }   /* the top language in yellow */
+.bar-row.winner .bar-label { color: var(--accent); }
+.bar-pct { color: var(--number); text-align: right; }
+@keyframes grow { from { width: 0; } }
+
+/* ---- Terminal panel ---- */
+.terminal-panel {
+  height: 190px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.panel-tabs {
+  display: flex;
+  gap: 24px;
+  padding: 8px 20px;
+  font-size: 0.7rem;
+  color: var(--comment);
+}
+.panel-tab { color: var(--text); border-bottom: 1px solid var(--keyword); }
+#terminal {
+  flex: 1;
+  overflow-y: auto;                        /* scrolls when there are many lines */
+  padding: 4px 20px 12px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+#terminal .prompt { color: var(--string); }   /* the "$" at the start */
+#terminal .ok { color: var(--string); }
+#terminal .muted { color: var(--comment); }
+
+/* ---- Home page ---- */
+#home {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 10vw;
+  /* faint dotted grid behind it */
+  background:
+    radial-gradient(circle, #2a2b3d 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--bg);
+}
+.home-title {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: bold;
+  line-height: 1.2;
+  margin: 12px 0 20px;
+}
+.home-sub { color: var(--text); font-size: 1.1rem; margin-bottom: 36px; }
+.cursor {
+  color: var(--keyword);
+  animation: blink 1s steps(1) infinite;
+}
+.open-btn {
+  align-self: flex-start;
+  font-size: 1.1rem;
+  padding: 16px 28px;
+  color: var(--panel);
+  background: var(--keyword);
+  border: none;
+  font-weight: bold;
+}
+.open-btn:hover { background: var(--accent); transform: translateY(-2px); }
+.hint { margin-top: 16px; }
+
+/* ---- Phones ---- */
+@media (max-width: 500px) {
+  html { font-size: 15px; }
+  .code { padding: 24px 18px; }
+  .code::before { display: none; }   /* no room for line numbers on phones */
+  #resultScreen:not([hidden]) { flex-direction: column; gap: 28px; }
+  .breakdown-panel { width: 100%; }
+  .terminal-panel { height: 130px; }
+  .bar-row { grid-template-columns: 90px 1fr 40px; }
+  .title { display: none; }
+}

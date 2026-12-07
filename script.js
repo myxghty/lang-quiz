@@ -132,7 +132,8 @@ const QUESTIONS = [
 ];
 
 // ---- 3. Grab the parts of the page we need ----
-const startScreen = document.getElementById("startScreen");
+const home = document.getElementById("home");
+const editor = document.querySelector(".editor");
 const quizScreen = document.getElementById("quizScreen");
 const resultScreen = document.getElementById("resultScreen");
 const progressEl = document.getElementById("progress");
@@ -146,17 +147,31 @@ let scores = {};  // e.g. { python: 2, javascript: 1, c: 0, rust: 0 }
 
 // Show one screen, hide the other two
 function showScreen(screen) {
-  startScreen.hidden = true;
   quizScreen.hidden = true;
   resultScreen.hidden = true;
   screen.hidden = false;
+}
+
+const terminal = document.getElementById("terminal");
+
+// adds one line to the terminal; type is a colour: "prompt", "ok" or "muted"
+function logToTerminal(text, type = "") {
+  const line = document.createElement("div");
+  line.className = type;
+  line.textContent = text;
+  terminal.appendChild(line);
+  terminal.scrollTop = terminal.scrollHeight;  // always show the newest line
 }
 
 // ---- 5. Start (or restart) the quiz ----
 function startQuiz() {
   current = 0;
   scores = {};
-  for (const key in LANGUAGES) scores[key] = 0; // everyone starts at 0
+  for (const key in LANGUAGES) scores[key] = 0;
+  home.hidden = true;
+  editor.hidden = false;
+  terminal.innerHTML = "";                       // NEW: clear old lines (for "run() again")
+  logToTerminal("$ node quiz.js", "prompt");     // NEW: first line, in green
   showScreen(quizScreen);
   showQuestion();
 }
@@ -189,20 +204,16 @@ function showQuestion() {
 
 // ---- 7. When an answer is picked ----
 function pickAnswer(answer) {
-    for (const lang of answer.gives) {
-        scores[lang] += 1;
-    }
-    current++;
-    if (current < QUESTIONS.length) {
-      showQuestion();
-    } else {
-      showResult();
-    }   
-  // TODO (you):
-  // 1. for each language in answer.gives, add 1 to scores[language]
-  // 2. go to the next question: current++
-  // 3. if there are more questions, showQuestion()
-  //    otherwise showResult()
+  for (const lang of answer.gives) {
+    scores[lang] += 1;
+  }
+  logToTerminal(`> picked "${answer.text}"`);    // NEW
+  current++;
+  if (current < QUESTIONS.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
 }
 
 // ---- 8. Work out and show the winner ----
@@ -214,6 +225,7 @@ function showResult() {
      }
     }
     const lang = LANGUAGES[best];
+    logToTerminal(`✔ done, result: ${lang.name}`, "ok"); 
     document.getElementById("resultEmoji").textContent = lang.emoji;
     document.getElementById("resultName").textContent = lang.name;
     document.getElementById("resultText").textContent = lang.text;
@@ -230,3 +242,6 @@ function showResult() {
 // ---- 9. Buttons ----
 document.getElementById("startBtn").addEventListener("click", startQuiz);
 document.getElementById("againBtn").addEventListener("click", startQuiz);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !home.hidden) startQuiz();
+});
