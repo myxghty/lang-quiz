@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Which Programming Language Are You?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+
+    <!-- Screen 1: start -->
+    <section id="startScreen">
+      <h1>Which Programming Language Are You?</h1>
+      <p>Answer 8 questions and find out which language matches your personality.</p>
+      <button id="startBtn">Start</button>
+    </section>
+
+    <!-- Screen 2: one question at a time -->
+    <section id="quizScreen" hidden>
+      <p id="progress">Question 1 / 8</p>
+      <div class="bar"><div id="barFill"></div></div>
+      <h2 id="questionText">Question goes here</h2>
+      <div id="answers">
+        <!-- script.js puts the answer buttons in here -->
+      </div>
+    </section>
+
+    <!-- Screen 3: the result -->
+    <section id="resultScreen" hidden>
+      <p>You are...</p>
+      <div id="resultEmoji">🐍</div>
+      <h2 id="resultName">Python</h2>
+      <p id="resultText">Description goes here</p>
+      <button id="againBtn">Take it again</button>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

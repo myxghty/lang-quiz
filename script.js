@@ -1,0 +1,232 @@
+// ===== Which Programming Language Are You? =====
+
+// ---- 1. The results ----
+// Add or remove languages here. The key ("python") is what answers point to.
+const LANGUAGES = {
+  python: {
+    name: "Python",
+    emoji: "🐍",
+    text: "Friendly, chill and good at almost everything. People come to you first when they need help."
+  },
+  javascript: {
+    name: "JavaScript",
+    emoji: "⚡",
+    text: "Fast, flexible and a little chaotic. You say yes to everything and somehow make it work."
+  },
+  c: {
+    name: "C",
+    emoji: "🔧",
+    text: "No-nonsense and close to the metal. You like knowing exactly how things work underneath."
+  },
+  rust: {
+    name: "Rust",
+    emoji: "🦀",
+    text: "Careful and principled. You'd rather get it right than get it fast, and it pays off."
+  },
+  java: {
+    name: "Java",
+    emoji: "☕",
+    text: "Stable and reliable. You like structure and following conventions."
+  },
+  lua: {
+    name: "Lua",
+    emoji: "🌙",
+    text: "Lightweight and flexible. You enjoy scripting and embedding yourself in other systems."
+  }
+  
+};
+
+// ---- 2. The questions ----
+// Each answer has the text and the language(s) it gives a point to.
+const QUESTIONS = [
+  {
+    question: "It's Saturday. What are you doing?",
+    answers: [
+      { text: "Learning a new hobby, just because", gives: ["python"] },
+      { text: "Starting 3 projects at once", gives: ["javascript"] },
+      { text: "Taking apart something to see how it works", gives: ["c"] },
+      { text: "Planning the week properly", gives: ["rust", "java"] }
+    ]
+  },
+  {
+    question: "Your friend's code has a bug. You...",
+    answers: [
+      { text: "Explain it calmly and help fix it", gives: ["python", "lua"] },
+      { text: "Hack a quick fix, it works now!", gives: ["javascript"] },
+      { text: "Open a debugger and step through every line", gives: ["c"] },
+      { text: "Explain why it should never have compiled", gives: ["rust"] }
+    ]
+  },
+  {
+    question: "What does your desk look like?",
+    answers: [
+      { text: "Clean, everything has a label", gives: ["java", "rust"] },
+      { text: "Organised chaos, but I know where everything is", gives: ["javascript"] },
+      { text: "Just a laptop and a drink", gives: ["lua"] },
+      { text: "Wires, tools and a half-built gadget", gives: ["c"] }
+    ]
+  },
+  {
+    question: "Pick a superpower.",
+    answers: [
+      { text: "Speak every language in the world", gives: ["python"] },
+      { text: "Be everywhere at once", gives: ["javascript", "lua", "java"] },
+      { text: "X-ray vision, see how everything works inside", gives: ["c"] },
+      { text: "Nothing can ever hurt you", gives: ["rust"] }
+    ]
+  },
+  {
+    question: "In a group project, you're the one who...",
+    answers: [
+      { text: "Writes the plan and keeps everyone organised", gives: ["java"] },
+      { text: "Does a bit of everything", gives: ["python", "javascript"] },
+      { text: "Makes it run faster", gives: ["c", "lua"] },
+      { text: "Checks everyone's work before it's handed in", gives: ["rust"] }
+    ]
+  },
+  {
+    question: "How do you learn something new?",
+    answers: [
+      { text: "Follow a step-by-step tutorial", gives: ["java", "python"] },
+      { text: "Just start building and search as I go", gives: ["javascript"] },
+      { text: "Read the docs properly first", gives: ["rust", "c"] },
+      { text: "Find the simplest way and stick to it", gives: ["lua"] }
+    ]
+  },
+  {
+    question: "Your phone is...",
+    answers: [
+      { text: "The newest one, I love new things", gives: ["javascript", "rust"] },
+      { text: "Old but works perfectly, why change it?", gives: ["c", "java"] },
+      { text: "A clean home screen with only a few apps", gives: ["lua"] },
+      { text: "Full of apps for literally everything", gives: ["python"] }
+    ]
+  },
+  {
+    question: "You're going on a long trip. You...",
+    answers: [
+      { text: "Plan every stop in a spreadsheet", gives: ["java"] },
+      { text: "Wing it and see what happens", gives: ["javascript"] },
+      { text: "Take the fastest route, no detours", gives: ["lua"] },
+      { text: "Chat with everyone you meet on the way", gives: ["python"] }
+    ]
+  },
+  {
+    question: "A friend asks for help with something you've never done.",
+    answers: [
+      { text: "\"Sure! I'll figure it out\"", gives: ["python", "javascript"] },
+      { text: "\"Give me a bit to understand it properly first\"", gives: ["rust", "c"] },
+      { text: "\"Let's keep it simple and do the basics\"", gives: ["lua"] },
+      { text: "\"Let's follow the official guide\"", gives: ["java"] }
+    ]
+  },
+  {
+    question: "Pick a pet.",
+    answers: [
+      { text: "A golden retriever: friendly with everyone", gives: ["python", "java"] },
+      { text: "A cat: low effort, does its own thing", gives: ["lua"] },
+      { text: "A crab: tough shell, takes no risks", gives: ["rust"] },
+      { text: "A hamster running at full speed", gives: ["c"] }
+    ]
+  }
+];
+
+// ---- 3. Grab the parts of the page we need ----
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+const progressEl = document.getElementById("progress");
+const barFill = document.getElementById("barFill");
+const questionText = document.getElementById("questionText");
+const answersEl = document.getElementById("answers");
+
+// ---- 4. The state of the quiz ----
+let current = 0;  // which question we're on (0 = first)
+let scores = {};  // e.g. { python: 2, javascript: 1, c: 0, rust: 0 }
+
+// Show one screen, hide the other two
+function showScreen(screen) {
+  startScreen.hidden = true;
+  quizScreen.hidden = true;
+  resultScreen.hidden = true;
+  screen.hidden = false;
+}
+
+// ---- 5. Start (or restart) the quiz ----
+function startQuiz() {
+  current = 0;
+  scores = {};
+  for (const key in LANGUAGES) scores[key] = 0; // everyone starts at 0
+  showScreen(quizScreen);
+  showQuestion();
+}
+
+// ---- 6. Show the current question ----
+function showQuestion() {
+  const q = QUESTIONS[current];
+
+  progressEl.textContent = `Question ${current + 1} / ${QUESTIONS.length}`;
+  barFill.style.width = (current / QUESTIONS.length) * 100 + "%";
+  questionText.textContent = q.question;
+
+   answersEl.innerHTML = "";               // clear the old buttons
+
+   for (const answer of q.answers) {
+    const btn = document.createElement("button");
+    btn.textContent = answer.text;
+    btn.addEventListener("click", () => pickAnswer(answer));
+    answersEl.appendChild(btn);
+   }
+
+  // TODO (you): make the answer buttons
+  // 1. empty #answers:  answersEl.innerHTML = "";
+  // 2. for each answer in q.answers:
+  //      - create a <button> with document.createElement("button")
+  //      - set its text to answer.text
+  //      - when it's clicked, call pickAnswer(answer)
+  //      - add it to answersEl with appendChild
+}
+
+// ---- 7. When an answer is picked ----
+function pickAnswer(answer) {
+    for (const lang of answer.gives) {
+        scores[lang] += 1;
+    }
+    current++;
+    if (current < QUESTIONS.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }   
+  // TODO (you):
+  // 1. for each language in answer.gives, add 1 to scores[language]
+  // 2. go to the next question: current++
+  // 3. if there are more questions, showQuestion()
+  //    otherwise showResult()
+}
+
+// ---- 8. Work out and show the winner ----
+function showResult() {
+    let best = null;
+   for (const key in scores) {
+     if (best === null || scores[key] > scores[best]) {
+      best = key;                 // this one is bigger, remember it
+     }
+    }
+    const lang = LANGUAGES[best];
+    document.getElementById("resultEmoji").textContent = lang.emoji;
+    document.getElementById("resultName").textContent = lang.name;
+    document.getElementById("resultText").textContent = lang.text;
+    showScreen(resultScreen);
+  // TODO (you):
+  // 1. find the key in `scores` with the biggest number
+  //    (hint: start with let best = null, loop with for (const key in scores))
+  // 2. const lang = LANGUAGES[best]
+  // 3. put lang.emoji, lang.name and lang.text into
+  //    #resultEmoji, #resultName and #resultText
+  // 4. showScreen(resultScreen)
+}
+
+// ---- 9. Buttons ----
+document.getElementById("startBtn").addEventListener("click", startQuiz);
+document.getElementById("againBtn").addEventListener("click", startQuiz);
