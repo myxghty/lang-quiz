@@ -2,7 +2,7 @@
 
 Ever wanted to know what programming language suits you the best? Take a personality quiz that tells you which programming language matches you, styled like a code editor.
 
-**▶️ Try it here:** []
+**▶️ Try it here:** [language quiz](https://myxghty.github.io/lang-quiz/)
 
 
 ## How it works
