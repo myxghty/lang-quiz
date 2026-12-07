@@ -218,27 +218,40 @@ function pickAnswer(answer) {
 
 // ---- 8. Work out and show the winner ----
 function showResult() {
-    let best = null;
-   for (const key in scores) {
-     if (best === null || scores[key] > scores[best]) {
-      best = key;                 // this one is bigger, remember it
-     }
+  // 1. find the winner (you already have this)
+  let best = null;
+  for (const key in scores) {
+    if (best === null || scores[key] > scores[best]) {
+      best = key;
     }
-    const lang = LANGUAGES[best];
-    logToTerminal(`✔ done, result: ${lang.name}`, "ok"); 
-    document.getElementById("resultEmoji").textContent = lang.emoji;
-    document.getElementById("resultName").textContent = lang.name;
-    document.getElementById("resultText").textContent = lang.text;
-    showScreen(resultScreen);
-  // TODO (you):
-  // 1. find the key in `scores` with the biggest number
-  //    (hint: start with let best = null, loop with for (const key in scores))
-  // 2. const lang = LANGUAGES[best]
-  // 3. put lang.emoji, lang.name and lang.text into
-  //    #resultEmoji, #resultName and #resultText
-  // 4. showScreen(resultScreen)
-}
+  }
 
+  // 2. fill in the result (you already have this)
+  const lang = LANGUAGES[best];
+  logToTerminal(`✔ done, result: ${lang.name}`, "ok");
+  document.getElementById("resultEmoji").textContent = lang.emoji;
+  document.getElementById("resultName").textContent = lang.name;
+  document.getElementById("resultText").textContent = lang.text;
+
+  // 3. NEW: the breakdown bars go here
+  const breakdown = document.getElementById("breakdown");
+  breakdown.innerHTML = "";              // clear bars from the last time
+
+  for (const key in scores) {
+    const pct = Math.round(scores[key] / scores[best] * 100);
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `
+      <span class="bar-label">${LANGUAGES[key].name}</span>
+      <div class="bar-track"><div class="bar-value" style="width: ${pct}%"></div></div>
+      <span class="bar-pct">${pct}%</span>`;
+    document.getElementById("breakdown").appendChild(row);
+  }
+
+
+  // 4. show the result screen (you already have this, keep it last)
+  showScreen(resultScreen);
+}
 // ---- 9. Buttons ----
 document.getElementById("startBtn").addEventListener("click", startQuiz);
 document.getElementById("againBtn").addEventListener("click", startQuiz);

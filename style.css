@@ -263,10 +263,7 @@ button:hover {
   flex-direction: column;
   justify-content: center;
   padding: 0 10vw;
-  /* faint dotted grid behind it */
-  background:
-    radial-gradient(circle, #2a2b3d 1px, transparent 1px) 0 0 / 28px 28px,
-    var(--bg);
+  background: var(--bg);
 }
 .home-title {
   font-size: clamp(2rem, 5vw, 4rem);
@@ -274,6 +271,8 @@ button:hover {
   line-height: 1.2;
   margin: 12px 0 20px;
 }
+/* title: "Programming Language" stays blue, every other word is one plain colour */
+.home-title, .home-title .kw, .home-title .str { color: var(--text); }
 .home-sub { color: var(--text); font-size: 1.1rem; margin-bottom: 36px; }
 .cursor {
   color: var(--keyword);
@@ -290,6 +289,64 @@ button:hover {
 }
 .open-btn:hover { background: var(--accent); transform: translateY(-2px); }
 .hint { margin-top: 16px; }
+
+/* ===== Animations ===== */
+
+/* Home page: each part fades up, one after another */
+#home > * { animation: fadeUp 0.6s ease-out both; }
+#home > :nth-child(2) { animation-delay: 0.15s; }
+#home > :nth-child(3) { animation-delay: 0.3s; }
+#home > :nth-child(4) { animation-delay: 0.45s; }
+#home > :nth-child(5) { animation-delay: 0.6s; }
+
+/* the Open editor button gently pulses so people know to click it */
+.open-btn { animation: fadeUp 0.6s 0.45s ease-out both, pulse 2s 1.2s ease-in-out infinite; }
+
+/* Opening the editor: the window zooms in */
+.editor:not([hidden]) { animation: openWindow 0.45s ease-out; }
+
+/* Every new question: the question fades in, then the answers slide in one by one.
+   This replays by itself, because script.js makes brand-new buttons each time. */
+#questionText { animation: fadeUp 0.35s ease-out; }
+#answers button { animation: slideIn 0.35s ease-out both; }
+#answers button:nth-child(1) { animation-delay: 0.05s; }
+#answers button:nth-child(2) { animation-delay: 0.12s; }
+#answers button:nth-child(3) { animation-delay: 0.19s; }
+#answers button:nth-child(4) { animation-delay: 0.26s; }
+
+/* pressing an answer squishes it a little */
+#answers button:active { transform: scale(0.98); }
+
+/* Each new terminal line types in from the left */
+#terminal > div { animation: typeIn 0.3s steps(12) both; overflow: hidden; white-space: nowrap; }
+
+/* Result: the emoji pops, the name and text fade up, the breakdown slides in */
+#resultScreen:not([hidden]) #resultEmoji { animation: pop 0.6s cubic-bezier(.3, 1.6, .5, 1) both; }
+#resultScreen:not([hidden]) #resultName  { animation: fadeUp 0.5s 0.25s ease-out both; }
+#resultScreen:not([hidden]) #resultText  { animation: fadeUp 0.5s 0.4s ease-out both; }
+#resultScreen:not([hidden]) #againBtn    { animation: fadeUp 0.5s 0.55s ease-out both; }
+#resultScreen:not([hidden]) .breakdown-panel { animation: slideLeft 0.6s 0.3s ease-out both; }
+/* the bars grow one after another */
+.bar-row:nth-child(1) .bar-value { animation-delay: 0.5s; }
+.bar-row:nth-child(2) .bar-value { animation-delay: 0.6s; }
+.bar-row:nth-child(3) .bar-value { animation-delay: 0.7s; }
+.bar-row:nth-child(4) .bar-value { animation-delay: 0.8s; }
+.bar-row:nth-child(5) .bar-value { animation-delay: 0.9s; }
+.bar-row:nth-child(6) .bar-value { animation-delay: 1s; }
+.bar-value { animation-fill-mode: both; }
+
+@keyframes fadeUp     { from { opacity: 0; transform: translateY(16px); } }
+@keyframes slideIn    { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes slideLeft  { from { opacity: 0; transform: translateX(40px); } }
+@keyframes openWindow { from { opacity: 0; transform: scale(0.96); } }
+@keyframes typeIn     { from { max-width: 0; } to { max-width: 100%; } }
+@keyframes pop        { 0% { transform: scale(0) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes pulse      { 50% { box-shadow: 0 0 0 10px rgba(203, 166, 247, 0); } 0%, 100% { box-shadow: 0 0 0 0 rgba(203, 166, 247, 0.5); } }
+
+/* people who turn off animations in their system settings get none */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 
 /* ---- Phones ---- */
 @media (max-width: 500px) {
