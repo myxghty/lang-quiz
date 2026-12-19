@@ -29,5 +29,8 @@ Yup.That's it.
 3. Try to give it about as many chances to score as the other languages, so the quiz stays fair.
 
 ---
+## AI Disclosure
+
+AI was used in helping with graphics and decision algo
 
 Made by [Shesanth](https://github.com/myxghty).
